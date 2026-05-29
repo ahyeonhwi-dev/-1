@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리뷰어 화면 디자인 시안 — 굿투리뷰 / 네오리뷰</title>
+<style>
+  :root{
+    --navy:#13233f; --navy2:#0d1827; --green:#0a8a52; --green-d:#0a7345; --green2:#13a86a;
+    --gtint:#e9f5ee; --ink:#1b2330; --sub:#5d6776; --line:#e8ebf0; --bg:#eef1f5;
+    --shadow:0 8px 26px rgba(19,35,63,.08); --shadow-sm:0 3px 12px rgba(19,35,63,.06);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+       color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  img{display:block;max-width:100%;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* screen switcher */
+  .switcher{position:sticky;top:0;z-index:100;background:var(--navy2);color:#fff;display:flex;align-items:center;gap:6px;padding:10px 20px;flex-wrap:wrap;}
+  .switcher .lab{font-size:13px;color:#8aa0bd;margin-right:8px;font-weight:700;letter-spacing:.3px;}
+  .switcher button{background:transparent;border:1px solid #2f435f;color:#c3d0e2;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;}
+  .switcher button.on{background:var(--green);border-color:var(--green);color:#fff;}
+  .frame{max-width:1180px;margin:22px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 44px rgba(19,35,63,.13);}
+  .screen{display:none;}
+  .screen.on{display:block;}
+
+  /* ===== header ===== */
+  .gh{background:var(--navy);color:#fff;}
+  .gh .in{display:flex;align-items:center;gap:28px;padding:0 30px;height:64px;}
+  .logo{font-size:21px;font-weight:900;letter-spacing:-.5px;display:flex;align-items:center;gap:7px;}
+  .logo .pear{width:22px;height:22px;border-radius:50% 50% 50% 0;background:linear-gradient(135deg,var(--green2),var(--green));display:inline-block;transform:rotate(-12deg);}
+  nav.gn{display:flex;gap:24px;font-size:15.5px;font-weight:600;}
+  nav.gn a{color:#c3d0e2;padding:4px 0;border-bottom:2px solid transparent;}
+  nav.gn a.on{color:#fff;border-color:var(--green2);}
+  .gh .r{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14.5px;color:#c3d0e2;}
+  .ic-btn{display:flex;align-items:center;gap:6px;}
+  .login{background:var(--green);color:#fff;padding:9px 18px;border-radius:10px;font-weight:700;border:0;font-size:14.5px;}
+
+  /* ===== home ===== */
+  .pad{padding:26px 30px;}
+  .banner{height:236px;border-radius:18px;background:radial-gradient(120% 140% at 100% 0%, var(--green) 0%, #11543b 42%, var(--navy) 100%);
+          color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 44px;position:relative;overflow:hidden;}
+  .banner .chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:999px;font-size:13.5px;font-weight:700;width:fit-content;}
+  .banner h1{margin:14px 0 8px;font-size:29px;line-height:1.32;letter-spacing:-.6px;}
+  .banner p{margin:0;font-size:15.5px;opacity:.92;}
+  .banner .glow{position:absolute;right:-40px;top:-50px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07);}
+  .dots{display:flex;gap:7px;justify-content:center;margin-top:16px;}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#cdd5df;}
+  .dots i.on{width:24px;border-radius:5px;background:var(--green);}
+
+  .cats{display:flex;gap:8px;justify-content:space-between;padding:8px 30px 4px;flex-wrap:wrap;}
+  .cat{text-align:center;width:80px;}
+  .cat .ic{width:60px;height:60px;border-radius:19px;background:var(--gtint);border:1px solid #d8ece1;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 8px;transition:.15s;}
+  .cat:hover .ic{background:var(--green);transform:translateY(-3px);}
+  .cat .t{font-size:13.5px;font-weight:600;color:#37424f;}
+
+  .searchwrap{padding:14px 30px 0;}
+  .search{display:flex;align-items:center;gap:12px;border:2px solid var(--navy);border-radius:14px;padding:13px 18px;}
+  .search .m{color:var(--navy);font-size:18px;}
+  .search input{border:0;outline:0;flex:1;font-size:15.5px;background:transparent;}
+  .search button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 22px;font-size:14.5px;font-weight:700;}
+  .sorts{display:flex;gap:9px;padding:15px 30px 0;flex-wrap:wrap;}
+  .sorts .c{border:1px solid #d6dbe2;background:#fff;color:#56606e;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;}
+  .sorts .c.on{background:var(--green);border-color:var(--green);color:#fff;}
+
+  .sec{padding:28px 30px 4px;}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;}
+  .sec-h h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px;}
+  .sec-h .more{color:var(--sub);font-size:14px;font-weight:600;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media(max-width:920px){.grid{grid-template-columns:repeat(2,1fr);}}
+
+  .card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;transition:.18s;}
+  .card:hover{box-shadow:var(--shadow);transform:translateY(-3px);}
+  .th{position:relative;aspect-ratio:4/3;overflow:hidden;}
+  .th .img{width:100%;height:100%;}
+  .bdg{position:absolute;top:11px;left:11px;display:flex;gap:6px;}
+  .bdg span{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:7px;color:#fff;}
+  .bg-navy{background:rgba(19,35,63,.82);} .bg-green{background:var(--green);} .bg-amber{background:#d98a1a;}
+  .heart{position:absolute;top:9px;right:9px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);
+         display:flex;align-items:center;justify-content:center;color:var(--green);font-size:16px;box-shadow:0 2px 7px rgba(0,0,0,.14);}
+  .dday{position:absolute;left:11px;bottom:11px;background:rgba(255,255,255,.95);color:var(--navy);font-weight:800;font-size:12px;padding:4px 9px;border-radius:8px;}
+  .cbody{padding:14px 15px 16px;}
+  .cbody .tt{font-size:15px;font-weight:700;line-height:1.45;height:44px;overflow:hidden;}
+  .cbody .meta{font-size:12.5px;color:var(--sub);margin-top:7px;}
+  .pbar{height:7px;border-radius:6px;background:#eef0ee;margin-top:12px;overflow:hidden;}
+  .pbar i{display:block;height:100%;background:var(--green);}
+  .crow{display:flex;justify-content:space-between;align-items:center;margin-top:9px;}
+  .crow .n{font-size:12.5px;color:#56606e;}
+  .crow .pay{font-size:15px;font-weight:800;color:var(--green);}
+
+  .ftr{background:var(--navy);color:#9fb0c6;padding:28px 30px;font-size:13px;margin-top:30px;}
+  .ftr b{color:#fff;font-size:17px;}
+
+  /* ===== detail ===== */
+  .bc{padding:18px 30px 0;color:var(--sub);font-size:13.5px;}
+  .det{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;padding:18px 30px 6px;}
+  @media(max-width:920px){.det{grid-template-columns:1fr;}}
+  .gallery .main{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#d3e0d9;}
+  .gallery .thumbs .t{background:#d3e0d9;}
+  .gallery .thumbs{display:flex;gap:10px;margin-top:12px;}
+  .gallery .thumbs .t{width:72px;height:72px;border-radius:11px;overflow:hidden;border:2px solid transparent;}
+  .gallery .thumbs .t.on{border-color:var(--green);}
+  .dinfo .tags{display:flex;gap:7px;margin-bottom:12px;}
+  .dinfo .tags span{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:8px;}
+  .tg-green{background:var(--gtint);color:var(--green-d);} .tg-navy{background:#eef1f6;color:var(--navy);} .tg-amber{background:#fff3e2;color:#b9760e;}
+  .dinfo h1{margin:0 0 6px;font-size:23px;line-height:1.35;letter-spacing:-.5px;}
+  .dinfo .store{color:var(--sub);font-size:14px;}
+  .payback{background:var(--gtint);border:1px solid #d2e9dc;border-radius:14px;padding:16px 18px;margin:18px 0;}
+  .payback .l{font-size:13.5px;color:var(--green-d);font-weight:700;}
+  .payback .v{font-size:30px;font-weight:900;color:var(--green-d);letter-spacing:-.5px;}
+  .payback .v small{font-size:15px;font-weight:700;}
+  .kv{display:flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;}
+  .kv .cell{flex:1;padding:13px 14px;border-right:1px solid var(--line);}
+  .kv .cell:last-child{border-right:0;}
+  .kv .k{font-size:12px;color:var(--sub);} .kv .v{font-size:16px;font-weight:800;margin-top:3px;}
+  .prog2{height:9px;border-radius:6px;background:#eef0ee;overflow:hidden;margin:6px 0 16px;}
+  .prog2 i{display:block;height:100%;background:var(--green);}
+  .apply{display:flex;gap:12px;}
+  .apply .big{flex:1;background:var(--green);color:#fff;border:0;border-radius:13px;padding:16px;font-size:17px;font-weight:800;}
+  .apply .alt{width:58px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:20px;color:var(--green);}
+  .tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);padding:0 30px;margin-top:18px;}
+  .tabs button{background:0;border:0;padding:15px 2px;font-size:15.5px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;}
+  .tabs button.on{color:var(--navy);border-color:var(--green);}
+  .tabc{padding:22px 30px 4px;font-size:15px;color:#374050;}
+  .tabc h3{font-size:16px;margin:0 0 8px;}
+  .tabc ul{margin:0 0 18px;padding-left:20px;} .tabc li{margin-bottom:6px;}
+
+  /* ===== mypage ===== */
+  .profile{display:flex;align-items:center;gap:18px;padding:26px 30px;background:linear-gradient(120deg,var(--navy),#163a2c);color:#fff;}
+  .profile .av{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:26px;}
+  .profile .nm{font-size:20px;font-weight:800;} .profile .em{font-size:13.5px;color:#bcd;opacity:.9;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:22px 30px;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-sm);}
+  .stat .k{font-size:13px;color:var(--sub);} .stat .v{font-size:23px;font-weight:900;margin-top:4px;color:var(--navy);}
+  .stat .v.green{color:var(--green-d);}
+  table.t{width:100%;border-collapse:collapse;font-size:14.5px;}
+  table.t th{background:#f5f7f9;color:#46505f;text-align:left;font-weight:700;padding:12px 14px;border-bottom:2px solid #e6eaef;}
+  table.t td{padding:13px 14px;border-bottom:1px solid #eef1f5;}
+  .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:7px;}
+  .pill.run{background:var(--gtint);color:var(--green-d);} .pill.wait{background:#fff3e2;color:#b9760e;} .pill.done{background:#eef1f6;color:#56606e;}
+  .cno{font-weight:800;color:var(--green-d);}
+  .note{margin:14px 30px;padding:12px 16px;background:#f5fbf7;border:1px solid #d2e9dc;border-radius:12px;color:var(--green-d);font-size:13.5px;}
+
+  /* ===== list page ===== */
+  .ptitle{padding:22px 30px 4px;}
+  .ptitle h1{margin:0;font-size:24px;letter-spacing:-.5px;}
+  .ptitle p{margin:4px 0 0;color:var(--sub);font-size:14px;}
+  .catpills{display:flex;gap:8px;padding:14px 30px 0;flex-wrap:wrap;}
+  .catpills .c{border:1px solid #e0e0ea;background:#fafbfc;color:#56606e;padding:7px 14px;border-radius:9px;font-size:13.5px;font-weight:600;}
+  .catpills .c.on{background:var(--gtint);border-color:#bfe0cf;color:var(--green-d);}
+  .resline{padding:16px 30px 0;color:var(--sub);font-size:13.5px;}
+  .resline b{color:var(--ink);}
+
+  /* ===== form ===== */
+  .form{max-width:700px;margin:0 auto;padding:8px 30px 30px;}
+  .form .field{margin-bottom:18px;}
+  .form label{display:block;font-size:14.5px;font-weight:700;margin-bottom:7px;}
+  .form label .rq{color:#d63a3a;margin-left:3px;}
+  .form select,.form input.txt,.form textarea{width:100%;border:1px solid #d6dbe2;border-radius:11px;padding:13px 14px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);}
+  .form select:focus,.form input.txt:focus,.form textarea:focus{outline:0;border-color:var(--green);}
+  .form textarea{min-height:120px;resize:vertical;}
+  .form .help{font-size:12.5px;color:var(--sub);margin-top:6px;}
+  .form .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:700px){.form .row2{grid-template-columns:1fr;}}
+  .form .submit{background:var(--green);color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:800;width:100%;margin-top:6px;}
+
+  /* ===== about ===== */
+  .about-hero{margin:24px 30px 6px;border-radius:18px;background:linear-gradient(120deg,var(--navy),#13543b);color:#fff;padding:42px 40px;position:relative;overflow:hidden;}
+  .about-hero h1{font-size:27px;margin:0 0 10px;letter-spacing:-.5px;}
+  .about-hero p{margin:0;opacity:.92;font-size:15.5px;max-width:560px;line-height:1.7;}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:8px 30px;}
+  @media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr);}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);}
+  .step .no{width:34px;height:34px;border-radius:10px;background:var(--gtint);color:var(--green-d);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .step h4{margin:0 0 4px;font-size:15.5px;}
+  .step p{margin:0;font-size:13px;color:var(--sub);}
+  .about-sec{padding:14px 30px;}
+  .about-sec h2{font-size:19px;margin:0 0 12px;}
+  .about-info{background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:14.5px;color:#374050;line-height:2;}
+  .amt-plus{color:var(--green-d);font-weight:700;} .amt-minus{color:#56606e;}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <span class="lab">🎨 디자인 시안 — 화면 선택:</span>
+  <button class="on" data-s="home">메인 화면</button>
+  <button data-s="list">캠페인 목록 (검색·필터)</button>
+  <button data-s="detail">캠페인 상세</button>
+  <button data-s="wish">찜 목록</button>
+  <button data-s="my">마이페이지 · 출금</button>
+  <button data-s="points">포인트 내역</button>
+  <button data-s="qna">1:1 문의하기</button>
+  <button data-s="about">회사소개</button>
+  <span style="margin-left:auto;color:#7e93b0;font-size:12.5px;">딥네이비 + 이화 그린 · 데이터는 예시</span>
+</div>
+
+<!-- ===================== HOME ===================== -->
+<div class="frame screen on" id="home">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a class="on">홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a>이용가이드</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><span>마이</span><button class="login">로그인</button></div>
+  </div></div>
+
+  <div class="pad" style="padding-bottom:6px;">
+    <div class="banner"><span class="glow"></span>
+      <span class="chip">이달의 출석 이벤트</span>
+      <h1>오늘 출석하고 캠페인 참여하면<br>포인트를 두 배로 드려요</h1>
+      <p>지금 신청 가능한 캠페인을 카테고리별로 만나보세요</p>
+    </div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="cats" id="catRow"></div>
+
+  <div class="searchwrap"><div class="search"><span class="m">🔍</span>
+    <input placeholder="캠페인명, 캠페인번호, 스토어를 검색해 보세요"><button>검색</button></div></div>
+  <div class="sorts"><span class="c on">최신순</span><span class="c">인기순</span><span class="c">마감임박순</span><span class="c">페이백 높은순</span><span class="c">바로참여 가능</span></div>
+
+  <div class="sec"><div class="sec-h"><h2>🔥 인기 캠페인</h2><span class="more">전체보기 ›</span></div><div class="grid" id="g1"></div></div>
+  <div class="sec"><div class="sec-h"><h2>⏰ 마감 임박 캠페인</h2><span class="more">전체보기 ›</span></div><div class="grid" id="g2"></div></div>
+
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;line-height:1.9;">(주)굿투그레이트 · 대표 심재찬 · 고객센터 070-8831-7104<br>이용약관 · 개인정보처리방침 · 회사소개</div></div>
+</div>
+
+<!-- ===================== DETAIL ===================== -->
+<div class="frame screen" id="detail">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a class="on">배송형</a><a>방문형</a><a>인기 캠페인</a><a>이용가이드</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><span>마이</span><button class="login">로그인</button></div>
+  </div></div>
+
+  <div class="bc">홈 › 배송형 › 디지털 · <span style="color:#9aa3b0;">캠페인번호 22595</span></div>
+  <div class="det">
+    <div class="gallery">
+      <div class="main" id="dmain"></div>
+      <div class="thumbs"><div class="t on" id="dt1"></div><div class="t" id="dt2"></div><div class="t" id="dt3"></div></div>
+    </div>
+    <div class="dinfo">
+      <div class="tags"><span class="tg-navy">배송형</span><span class="tg-green">포토리뷰</span><span class="tg-amber">마감 D-9</span></div>
+      <h1>다잇 7단 노트북 거치대 — 높이조절 스탠드</h1>
+      <div class="store">스토어 · 쿠팡 &nbsp;|&nbsp; 카테고리 · 디지털</div>
+      <div class="payback"><div class="l">최대 페이백</div><div class="v">9,900<small> P</small> <span style="font-size:14px;color:#56606e;font-weight:600;">+ 리뷰 적립 1,000P</span></div></div>
+      <div class="kv">
+        <div class="cell"><div class="k">신청 현황</div><div class="v">25 / 30명</div></div>
+        <div class="cell"><div class="k">남은 기간</div><div class="v">D-9</div></div>
+        <div class="cell"><div class="k">리뷰 유형</div><div class="v">포토</div></div>
+      </div>
+      <div class="prog2"><i style="width:83%"></i></div>
+      <div class="apply"><button class="big">캠페인 신청하기</button><button class="alt">♡</button></div>
+    </div>
+  </div>
+  <div class="tabs"><button class="on">제공 내역</button><button>리뷰 가이드</button><button>주의사항</button><button>신청 현황</button></div>
+  <div class="tabc">
+    <h3>제공 내역</h3>
+    <ul><li>제품: 다잇 7단 노트북 거치대 1개 (정가 31,900원)</li><li>페이백: 구매금액 환급 + 리뷰 적립 1,000P</li><li>배송: 실배송 (구매 후 영수증 인증)</li></ul>
+    <h3>리뷰 가이드</h3>
+    <ul><li>포토리뷰 (사진 3장 이상 + 텍스트 300자 이상)</li><li>지정 키워드 1회 이상 포함</li><li>구매 확정 후 7일 이내 작성</li></ul>
+  </div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== MYPAGE ===================== -->
+<div class="frame screen" id="my">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a class="on">마이페이지</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><button class="login">로그아웃</button></div>
+  </div></div>
+
+  <div class="profile"><div class="av">👤</div><div><div class="nm">아현 님</div><div class="em">ahyeon@****.com · 일반회원</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">보유 포인트</div><div class="v green">86,200 P</div></div>
+    <div class="stat"><div class="k">출금 가능</div><div class="v green">85,200 P</div></div>
+    <div class="stat"><div class="k">진행중 캠페인</div><div class="v">3 건</div></div>
+    <div class="stat"><div class="k">리뷰 완료</div><div class="v">12 건</div></div>
+  </div>
+
+  <div class="tabs" style="margin-top:6px;"><button>참여 캠페인</button><button class="on">출금 진행</button><button>포인트 내역</button><button>1:1 문의</button></div>
+  <div class="note">✅ 출금 진행 내역에 <b>캠페인 번호</b>를 함께 표시했습니다 (요청 #23). 어떤 캠페인의 페이백인지 바로 확인됩니다.</div>
+  <div style="padding:6px 30px 26px;">
+    <table class="t">
+      <thead><tr><th>신청일</th><th>캠페인번호</th><th>캠페인명</th><th>구분</th><th>금액</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>05-29 16:01</td><td class="cno">48943</td><td>초록상회 프리미엄 수박</td><td>할인금액</td><td>19,900 P</td><td><span class="pill wait">대기</span></td></tr>
+        <tr><td>05-29 15:54</td><td class="cno">44215</td><td>29일차 감자 간편 밀키트</td><td>리뷰포인트</td><td>1,000 P</td><td><span class="pill run">진행</span></td></tr>
+        <tr><td>05-27 12:08</td><td class="cno">48426</td><td>와이에스코스 바디 클렌저 세트</td><td>할인금액</td><td>54,000 P</td><td><span class="pill run">진행</span></td></tr>
+        <tr><td>05-24 09:30</td><td class="cno">22693</td><td>티나는마케팅 네일 케어 세트</td><td>리뷰포인트</td><td>10,470 P</td><td><span class="pill done">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== LIST (검색·필터) ===================== -->
+<div class="frame screen" id="list">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a class="on">배송형</a><a>방문형</a><a>인기 캠페인</a><a>이용가이드</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><span>마이</span><button class="login">로그인</button></div>
+  </div></div>
+  <div class="ptitle"><h1>캠페인 목록</h1><p>품목 카테고리 · 배송유형 · 정렬을 골라 원하는 캠페인을 빠르게 찾으세요</p></div>
+  <div class="searchwrap"><div class="search"><span class="m">🔍</span>
+    <input placeholder="캠페인명, 캠페인번호(예: 22595), 스토어 검색"><button>검색</button></div></div>
+  <div class="catpills"><span class="c on">전체</span><span class="c">식품</span><span class="c">뷰티</span><span class="c">패션</span><span class="c">생활</span><span class="c">디지털</span><span class="c">홈/리빙</span><span class="c">육아</span></div>
+  <div class="catpills" style="padding-top:8px;"><span class="c">배송유형 전체</span><span class="c">실배송</span><span class="c">방문형</span><span class="c">예약자리뷰</span><span class="c">별점</span></div>
+  <div class="sorts"><span class="c on">최신순</span><span class="c">인기순</span><span class="c">마감임박순</span><span class="c">페이백 높은순</span></div>
+  <div class="resline">검색결과 <b>8건</b> · 정렬: 최신순</div>
+  <div class="sec" style="padding-top:14px;"><div class="grid" id="glist"></div></div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== QNA (문의 작성) ===================== -->
+<div class="frame screen" id="qna">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a class="on">마이페이지</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><button class="login">로그아웃</button></div>
+  </div></div>
+  <div class="ptitle"><h1>1:1 문의하기</h1><p>문의 내용을 정확히 전달하기 위해 아래 항목을 선택해 주세요</p></div>
+  <div class="note">✅ <b>캠페인 · 문의 종류 · 담당자</b>를 필수로 선택해야 등록됩니다 (요청 #19). 담당자에게 자동으로 전달됩니다.</div>
+  <div class="form">
+    <div class="field"><label>캠페인 선택 <span class="rq">*</span></label>
+      <select><option>내 참여 캠페인에서 선택하세요</option><option>48943 · 초록상회 프리미엄 수박</option><option>44215 · 29일차 감자 간편 밀키트</option><option>48426 · 와이에스코스 바디 클렌저 세트</option></select>
+      <div class="help">참여한 캠페인 목록에서 선택 (캠페인번호 자동 연결)</div></div>
+    <div class="row2">
+      <div class="field"><label>문의 종류 <span class="rq">*</span></label>
+        <select><option>선택</option><option>배송</option><option>리뷰</option><option>페이백</option><option>기타</option></select></div>
+      <div class="field"><label>담당자 <span class="rq">*</span></label>
+        <select><option>선택</option><option>캠페인 담당자 (자동)</option><option>리뷰팀</option><option>정산팀</option></select></div>
+    </div>
+    <div class="field"><label>제목</label><input class="txt" placeholder="문의 제목을 입력하세요"></div>
+    <div class="field"><label>내용</label><textarea placeholder="문의 내용을 자세히 적어주세요"></textarea></div>
+    <div class="field"><label>첨부파일 (선택)</label><input class="txt" type="file"></div>
+    <button class="submit">문의 등록하기</button>
+  </div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== WISH (찜 목록) ===================== -->
+<div class="frame screen" id="wish">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a>이용가이드</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn" style="color:#fff;">♥ 찜</span><span>마이</span><button class="login">로그인</button></div>
+  </div></div>
+  <div class="ptitle"><h1>찜한 캠페인</h1><p>관심 있는 캠페인을 모아 마감 전에 바로 신청하세요</p></div>
+  <div class="sorts"><span class="c on">최근 찜한순</span><span class="c">마감임박순</span><span class="c">페이백 높은순</span></div>
+  <div class="resline">총 <b>4건</b> 찜</div>
+  <div class="sec" style="padding-top:14px;"><div class="grid" id="gwish"></div></div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== POINTS (포인트 내역) ===================== -->
+<div class="frame screen" id="points">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a class="on">마이페이지</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><button class="login">로그아웃</button></div>
+  </div></div>
+  <div class="ptitle"><h1>포인트 내역</h1><p>적립·출금 내역을 캠페인별로 확인하세요</p></div>
+  <div class="stats">
+    <div class="stat"><div class="k">보유 포인트</div><div class="v green">86,200 P</div></div>
+    <div class="stat"><div class="k">이번 달 적립</div><div class="v green">+ 31,470 P</div></div>
+    <div class="stat"><div class="k">이번 달 출금</div><div class="v">- 10,470 P</div></div>
+    <div class="stat"><div class="k">출금 가능</div><div class="v">85,200 P</div></div>
+  </div>
+  <div class="tabs" style="margin-top:2px;"><button class="on">전체</button><button>적립</button><button>출금</button><button>차감</button></div>
+  <div style="padding:14px 30px 26px;">
+    <table class="t">
+      <thead><tr><th>일시</th><th>구분</th><th>캠페인번호</th><th>내용</th><th>금액</th><th>잔액</th></tr></thead>
+      <tbody>
+        <tr><td>05-29 16:01</td><td><span class="pill run">적립</span></td><td class="cno">48943</td><td>초록상회 수박 · 할인금액</td><td class="amt-plus">+ 19,900 P</td><td>86,200 P</td></tr>
+        <tr><td>05-29 15:54</td><td><span class="pill run">적립</span></td><td class="cno">44215</td><td>감자 밀키트 · 리뷰포인트</td><td class="amt-plus">+ 1,000 P</td><td>66,300 P</td></tr>
+        <tr><td>05-27 12:08</td><td><span class="pill run">적립</span></td><td class="cno">48426</td><td>바디 클렌저 세트 · 할인금액</td><td class="amt-plus">+ 54,000 P</td><td>65,300 P</td></tr>
+        <tr><td>05-24 18:20</td><td><span class="pill done">출금</span></td><td class="cno">22693</td><td>네일 케어 세트 · 출금 신청</td><td class="amt-minus">- 10,470 P</td><td>11,300 P</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 고객센터 070-8831-7104</div></div>
+</div>
+
+<!-- ===================== ABOUT (회사소개) ===================== -->
+<div class="frame screen" id="about">
+  <div class="gh"><div class="in">
+    <div class="logo"><span class="pear"></span>굿투리뷰</div>
+    <nav class="gn"><a>홈</a><a>배송형</a><a>방문형</a><a>인기 캠페인</a><a class="on">회사소개</a></nav>
+    <div class="r"><span class="ic-btn">🔍 검색</span><span class="ic-btn">♡ 찜</span><span>마이</span><button class="login">로그인</button></div>
+  </div></div>
+  <div class="about-hero">
+    <h1>신뢰받는 리뷰 마케팅 파트너, 굿투리뷰</h1>
+    <p>리뷰어와 광고주를 안전하게 연결합니다. 투명한 캠페인 운영과 정확한 페이백으로 믿고 참여할 수 있는 체험단 플랫폼을 만들어 갑니다.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">누적 캠페인</div><div class="v">12,800+</div></div>
+    <div class="stat"><div class="k">활동 리뷰어</div><div class="v green">55,000+</div></div>
+    <div class="stat"><div class="k">협력 광고주</div><div class="v">3,200+</div></div>
+    <div class="stat"><div class="k">누적 리뷰</div><div class="v">480,000+</div></div>
+  </div>
+  <div class="about-sec"><h2>참여 절차</h2>
+    <div class="steps" style="padding:0;">
+      <div class="step"><div class="no">1</div><h4>캠페인 신청</h4><p>원하는 캠페인을 골라 신청합니다.</p></div>
+      <div class="step"><div class="no">2</div><h4>구매·체험</h4><p>제품을 구매하고 직접 체험합니다.</p></div>
+      <div class="step"><div class="no">3</div><h4>리뷰 작성</h4><p>가이드에 맞춰 리뷰를 등록합니다.</p></div>
+      <div class="step"><div class="no">4</div><h4>페이백 지급</h4><p>검수 후 포인트로 페이백을 지급합니다.</p></div>
+    </div>
+  </div>
+  <div class="about-sec"><h2>회사 정보 · 고객센터</h2>
+    <div class="about-info">
+      (주)굿투그레이트 · 대표 심재찬<br>
+      서울특별시 용산구 두텁바위로 59-1, 지층 에프-12호<br>
+      사업자등록번호 134-88-03195<br>
+      고객센터 070-8831-7104 (평일 10:00~18:00)
+    </div>
+  </div>
+  <div class="ftr"><b>굿투리뷰</b><div style="margin-top:8px;">(주)굿투그레이트 · 이용약관 · 개인정보처리방침</div></div>
+</div>
+
+<script>
+const CATS=[['🍽','맛집'],['💄','뷰티'],['👕','패션'],['🧴','생활'],['🐾','반려동물'],['✈️','여행'],['🎭','문화'],['🥗','식품'],['💻','디지털'],['🍼','육아'],['🏠','홈/리빙'],['⋯','전체']];
+document.getElementById('catRow').innerHTML=CATS.map(c=>`<div class="cat"><div class="ic">${c[0]}</div><div class="t">${c[1]}</div></div>`).join('');
+
+function img(h1,h2){return `<svg class="img" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="x${h1.replace('#','')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h1}"/><stop offset="1" stop-color="${h2}"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#x${h1.replace('#','')})"/>
+<circle cx="322" cy="66" r="62" fill="rgba(255,255,255,.28)"/>
+<rect x="112" y="110" width="176" height="104" rx="16" fill="rgba(255,255,255,.5)"/>
+<rect x="138" y="150" width="124" height="12" rx="6" fill="rgba(19,35,63,.12)"/>
+<rect x="138" y="172" width="80" height="12" rx="6" fill="rgba(19,35,63,.10)"/></svg>`;}
+const pal=[['#b9d2c2','#9cc1ac'],['#bccadf','#a3b7d4'],['#cdbfe0','#b7a4d4'],['#dcc7b4','#caaf97'],['#bcd6cf','#a0c4bb'],['#dcc6cc','#c9aab2']];
+function card(d,i){
+  return `<div class="card"><div class="th">${img(pal[i%pal.length][0],pal[i%pal.length][1])}
+    <div class="bdg"><span class="${d.tcls}">${d.t}</span>${d.b?`<span class="${d.bcls}">${d.b}</span>`:''}</div>
+    <div class="heart">${d.h?'♥':'♡'}</div><div class="dday">${d.dd}</div></div>
+    <div class="cbody"><div class="tt">${d.title}</div><div class="meta">${d.cat} · ${d.store}</div>
+    <div class="pbar"><i style="width:${d.p}%"></i></div>
+    <div class="crow"><span class="n">${d.a}명 신청 / ${d.tot}명</span><span class="pay">${d.pay}</span></div></div></div>`;
+}
+const g1=[
+ {t:'배송형',tcls:'bg-navy',b:'Event',bcls:'bg-green',h:true,dd:'D-9',title:'다잇 7단 노트북 거치대 스탠드',cat:'디지털',store:'쿠팡',p:83,a:25,tot:30,pay:'9,900P'},
+ {t:'배송형',tcls:'bg-navy',b:'',h:false,dd:'D-9',title:'스탠리 퀜처 프로투어 텀블러',cat:'생활',store:'쿠팡',p:65,a:39,tot:60,pay:'10,470P'},
+ {t:'배송형',tcls:'bg-navy',b:'Event',bcls:'bg-green',h:false,dd:'D-32',title:'이불 압축 파우치 XL 라이트베이지',cat:'홈/리빙',store:'쿠팡',p:40,a:8,tot:20,pay:'12,000P'},
+ {t:'방문형',tcls:'bg-navy',b:'',h:false,dd:'D-10',title:'듀플렉스 스탠드 써큘레이터',cat:'디지털',store:'쿠팡',p:80,a:73,tot:91,pay:'40,900P'},
+];
+const g2=[
+ {t:'배송형',tcls:'bg-navy',b:'마감임박',bcls:'bg-amber',h:false,dd:'D-1',title:'29일차 감자 간편 밀키트',cat:'식품',store:'쿠팡',p:95,a:25,tot:30,pay:'14,000P'},
+ {t:'배송형',tcls:'bg-navy',b:'마감임박',bcls:'bg-amber',h:true,dd:'D-1',title:'티나는마케팅 네일 케어 세트',cat:'뷰티',store:'쿠팡',p:90,a:18,tot:20,pay:'14,000P'},
+ {t:'방문형',tcls:'bg-navy',b:'',h:false,dd:'D-2',title:'초록상회 프리미엄 수박',cat:'식품',store:'네이버',p:98,a:9,tot:10,pay:'19,900P'},
+ {t:'배송형',tcls:'bg-navy',b:'',h:false,dd:'D-2',title:'에바다 국산 의성 햇마늘',cat:'식품',store:'쿠팡',p:88,a:24,tot:5,pay:'8,800P'},
+];
+document.getElementById('g1').innerHTML=g1.map(card).join('');
+document.getElementById('g2').innerHTML=g2.map(card).join('');
+document.getElementById('glist').innerHTML=g1.concat(g2).map(card).join('');
+document.getElementById('gwish').innerHTML=[g1[0],g2[1],g1[3],g2[2]].map(d=>Object.assign({},d,{h:true})).map(card).join('');
+document.getElementById('dmain').innerHTML=img('#b9d2c2','#9cc1ac');
+document.getElementById('dt1').innerHTML=img('#b9d2c2','#9cc1ac');
+document.getElementById('dt2').innerHTML=img('#bccadf','#a3b7d4');
+document.getElementById('dt3').innerHTML=img('#cdbfe0','#b7a4d4');
+
+document.querySelectorAll('.switcher button').forEach(b=>{
+  b.onclick=()=>{document.querySelectorAll('.switcher button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(b.dataset.s).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});};
+});
+</script>
+</body>
+</html>
